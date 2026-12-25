@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ריז יומי</title>
+<meta name="claude:search" content="אפליקציית משימות חברתיות יומיות בעברית בסגנון משחק: חמישה שלבים שנפתחים אחד אחרי השני, משימות בעולם האמיתי עם כפתורי קבל ודלג, רצף ימים עם להבות ונקודות ניסיון. יש לשונית לרישום גישות, יומן הערות ופרופיל עם סטטיסטיקות. עיצוב לילי בצבעי סגול כהה, ורוד וזהב, כמו אפליקציית אתגרי ביטחון עצמי.">
+<meta name="theme-color" content="#1d0b30">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ריז יומי">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1d0b30;--bg2:#2a1245;--card:#fff8ee;--cink:#1d0b30;--ink:#fff3fa;--mute:#c9b3dc;--pink:#ff4f8b;--gold:#ffc93c;--mint:#3ee6a5;--line:#4a2a6b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+textarea,input{font:inherit;font-size:16px}
+#app{max-width:560px;margin:0 auto;min-height:100%;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 96px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.logo{font-weight:900;font-size:26px;letter-spacing:-.5px;display:flex;align-items:center;gap:8px}
+.logo svg{width:30px;height:30px}
+.chip{background:var(--bg2);border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+/* level plate */
+.plate{background:var(--card);color:var(--cink);border:4px solid var(--cink);box-shadow:0 0 0 3px var(--gold),0 8px 0 rgba(0,0,0,.35);border-radius:18px;padding:12px 16px 14px;text-align:center;margin:6px 8px 18px}
+.plate h1{margin:0;font-size:34px;line-height:1.05;font-weight:900}
+.plate .sub{font-weight:500;font-size:15px;opacity:.75;margin-top:2px}
+.bar{height:14px;border-radius:999px;background:#e4d8ea;border:3px solid var(--cink);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--mint);border-radius:999px;transition:width .5s}
+/* streak */
+.streak{background:var(--bg2);border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:18px}
+.streak .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.streak b{font-size:22px;font-weight:800;display:flex;align-items:center;gap:6px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px;text-align:center}
+.day{font-size:12px;color:var(--mute)}
+.day span{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;border:2px solid var(--line);margin:0 auto 3px;max-width:40px}
+.day.on span{background:var(--gold);border-color:var(--gold)}
+.day.today span{border-color:var(--pink)}
+.flame{width:20px;height:20px}
+h2{font-size:20px;margin:0 0 10px;font-weight:800;display:flex;justify-content:space-between;align-items:baseline}
+h2 small{font-size:14px;color:var(--mute);font-weight:500}
+/* missions carousel */
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;margin:0 -16px;padding-inline:16px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.m{flex:0 0 86%;scroll-snap-align:center;background:var(--card);color:var(--cink);border:3px solid var(--cink);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px;min-height:230px;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+.m .tag{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;color:#6b4a86}
+.m .tag::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--pink)}
+.m.active .tag::before{background:var(--mint)}
+.m p{margin:0;font-size:22px;line-height:1.25;font-weight:800;flex:1}
+.m .xp{font-size:13px;font-weight:700;color:#9b5a00}
+.row{display:flex;gap:10px;align-items:center}
+.btn{min-height:48px;border-radius:999px;padding:0 20px;font-weight:800;font-size:16px;flex:1}
+.btn.dark{background:var(--cink);color:#fff}
+.btn.ghost{background:#ecdff2;color:var(--cink)}
+.btn.pink{background:var(--pink);color:#fff}
+.btn.mint{background:var(--mint);color:var(--cink)}
+.count{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.count .n{font-size:30px;font-weight:900}
+.round{width:52px;height:52px;border-radius:50%;background:var(--cink);color:#fff;font-size:28px;font-weight:800;flex:none}
+.round.minus{background:#ecdff2;color:var(--cink)}
+.mbar{height:10px;border-radius:999px;background:#e4d8ea;overflow:hidden}
+.mbar i{display:block;height:100%;background:var(--pink)}
+.dots{display:flex;justify-content:center;gap:6px;margin-bottom:16px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--ink)}
+.empty{background:var(--bg2);border:2px dashed var(--line);border-radius:20px;padding:22px;text-align:center;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+/* levels */
+.lv{display:flex;align-items:center;gap:12px;background:var(--card);color:var(--cink);border:3px solid var(--cink);border-radius:16px;padding:10px 14px;margin-bottom:10px;width:100%;text-align:start}
+.lv .ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:900;flex:none;background:#ecdff2}
+.lv.done .ic{background:#f28c28;color:#fff}
+.lv.cur .ic{background:var(--pink);color:#fff}
+.lv.lock{opacity:.5;border-style:dashed}
+.lv .t{flex:1}
+.lv .t small{display:block;font-size:12px;font-weight:700;color:#6b4a86}
+.lv .t b{font-size:18px;font-weight:800}
+.lv .t span{display:block;font-size:13px;color:#6b4a86}
+.mini{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:22px}
+.mini div{text-align:center;font-size:11px;color:var(--mute)}
+.mini span{display:grid;place-items:center;aspect-ratio:1;max-width:38px;margin:0 auto 2px;border-radius:50%;border:2px solid var(--line);font-weight:800;color:var(--ink)}
+.mini .done span{background:#f28c28;border-color:#f28c28}
+.mini .cur span{border-color:var(--pink);color:var(--pink)}
+/* approach */
+.big{display:grid;gap:10px;margin-bottom:18px}
+.big button{min-height:64px;border-radius:18px;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.stat{background:var(--bg2);border:2px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.stat b{display:block;font-size:28px;font-weight:900;line-height:1.1}
+.stat span{font-size:13px;color:var(--mute)}
+.list{display:grid;gap:8px}
+.item{background:var(--bg2);border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.item .when{font-size:12px;color:var(--mute)}
+.item .what{font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere}
+.tip{font-size:14px;color:var(--mute);background:var(--bg2);border-radius:14px;padding:10px 12px;margin:14px 0}
+textarea{width:100%;min-height:96px;border-radius:14px;border:2px solid var(--line);background:#14071f;color:var(--ink);padding:10px;resize:vertical}
+.sec{margin-bottom:22px}
+.link{color:var(--gold);font-weight:700;text-decoration:underline;min-height:44px;padding:0 4px}
+/* nav */
+nav{position:fixed;inset-inline:0;bottom:0;background:rgba(20,7,31,.96);border-top:2px solid var(--line);padding:6px 10px calc(env(safe-area-inset-bottom) + 6px);display:flex;justify-content:center;z-index:5}
+nav .in{display:flex;max-width:560px;width:100%;justify-content:space-around}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mute);min-width:64px;min-height:52px;justify-content:center;border-radius:12px}
+nav button svg{width:24px;height:24px}
+nav button[aria-current=page]{color:var(--ink)}
+nav button[aria-current=page] svg{color:var(--pink)}
+/* overlays */
+.ov{position:fixed;inset:0;background:rgba(10,3,18,.78);display:grid;place-items:center;padding:20px;z-index:10}
+.ov[hidden]{display:none}
+.dlg{background:var(--card);color:var(--cink);border:4px solid var(--cink);border-radius:22px;padding:20px;max-width:420px;width:100%;text-align:center;box-shadow:0 0 0 3px var(--gold)}
+.dlg h3{margin:0 0 6px;font-size:26px;font-weight:900;line-height:1.1}
+.dlg p{margin:0 0 14px}
+.dlg textarea{background:#fff;color:var(--cink);border-color:#cdb8da;text-align:start}
+.dlg .row{margin-top:12px}
+.lvup h3{font-size:44px;color:var(--mint);-webkit-text-stroke:2px var(--cink);paint-order:stroke fill;transform:rotate(-4deg)}
+.toast{position:fixed;top:calc(env(safe-area-inset-top) + 16px);inset-inline:0;margin:auto;width:max-content;max-width:90%;background:var(--gold);color:var(--cink);font-weight:900;font-size:20px;border:3px solid var(--cink);border-radius:999px;padding:6px 18px;z-index:20;animation:pop 1.6s ease forwards;pointer-events:none}
+@keyframes pop{0%{transform:translateY(-20px) scale(.8);opacity:0}15%{transform:none;opacity:1}80%{opacity:1}100%{transform:translateY(-10px);opacity:0}}
+.conf{position:fixed;top:-10px;width:10px;height:14px;z-index:15;pointer-events:none;animation:fall 1.8s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><p>טוען…</p></div>
+<nav><div class="in" id="nav"></div></nav>
+<div class="ov" id="ov" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
+<script>
+{
+const LEVELS=[
+ {n:1,name:'חימום',sub:'לשבור את הקרח',m:[
+  {id:'l1a',t:'תגיד שלום ל־5 זרים לפני הצהריים',goal:5,xp:20},
+  {id:'l1b',t:'תחייך ותיצור קשר עין עם 10 אנשים ברחוב',goal:10,xp:15},
+  {id:'l1c',t:'תשאל 3 זרים מה השעה או איך מגיעים למקום',goal:3,xp:15},
+  {id:'l1d',t:'תפתח שיחת חולין קצרה בתור או במעלית',goal:1,xp:20}]},
+ {n:2,name:'נגיעה קלה',sub:'מחמאה והולכים',m:[
+  {id:'l2a',t:'תחמיא ל־3 בחורות ותלך. בלי לבקש כלום',goal:3,xp:30},
+  {id:'l2b',t:'מחמאה אחת על הסגנון שלה, במשפט אחד וברור',goal:1,xp:20},
+  {id:'l2c',t:'תגיד "היי" ל־5 בחורות שעוברות לידך ותמשיך בחיוך',goal:5,xp:20},
+  {id:'l2d',t:'תבקש ממישהי המלצה על קפה, אוכל או ספר ותגיד תודה',goal:2,xp:25}]},
+ {n:3,name:'מכונת יריות',sub:'כמות לפני איכות',m:[
+  {id:'l3a',t:'3 פתיחות שיחה בתוך שעה אחת',goal:3,xp:40,kind:'approach'},
+  {id:'l3b',t:'שיחה של 2 דקות לפחות עם מישהי חדשה',goal:2,xp:35},
+  {id:'l3c',t:'פתיחה במקום חדש: בית קפה, ספרייה או חנות',goal:1,xp:30,kind:'approach'},
+  {id:'l3d',t:'תספר משהו קטן על עצמך ותשאל אותה שאלה בחזרה',goal:2,xp:30}]},
+ {n:4,name:'הגריינד',sub:'הופכים את זה להרגל',m:[
+  {id:'l4a',t:'10 גישות במשך השבוע',goal:10,xp:60,kind:'approach'},
+  {id:'l4b',t:'שיחה של 5 דקות, ואתה זה שמסיים אותה ראשון',goal:1,xp:40},
+  {id:'l4c',t:'3 ימים ברצף עם לפחות גישה אחת בכל יום',goal:3,xp:50},
+  {id:'l4d',t:'תשאל 3 בחורות לשמן ותציג את עצמך',goal:3,xp:35}]},
+ {n:5,name:'הבוס',sub:'סוגרים',m:[
+  {id:'l5a',t:'תבקש מספר טלפון או אינסטגרם',goal:1,xp:60,kind:'number'},
+  {id:'l5b',t:'תזמין מישהי לקפה, עכשיו או בהמשך השבוע',goal:1,xp:70},
+  {id:'l5c',t:'3 מספרים או אינסטגרם בחודש אחד',goal:3,xp:80,kind:'number'},
+  {id:'l5d',t:'תשלח הודעה ראשונה בתוך 24 שעות',goal:1,xp:40},
+  {id:'l5e',t:'תקבע דייט עם יום ושעה',goal:1,xp:90},
+  {id:'l5f',t:'תצא לדייט',goal:1,xp:100}]}
+];
+const TIPS=['אם היא לא מעוניינת: חיוך, תודה וממשיכים. גם זה נחשב.','המטרה היא האומץ לפתוח, לא התוצאה.','שאלה פתוחה ("מה הביא אותך לכאן?") מחזיקה שיחה יותר מ"מה נשמע".','שפת גוף רגועה וקשר עין עושים חצי מהעבודה.','אחרי כל משימה תרשום משפט אחד על מה שלמדת.'];
+const KEY='rizz-yomi-v1';
+const ALL=LEVELS.flatMap(l=>l.m.map(m=>({...m,lv:l.n,lvName:l.name})));
+const byId=Object.fromEntries(ALL.map(m=>[m.id,m]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dk=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fresh=()=>({v:1,xp:0,ms:{},passed:{},days:[],notes:[],aps:[],seenLv:1,best:0});
+let S=fresh();
+try{const raw=localStorage.getItem(KEY);if(raw)S={...fresh(),...JSON.parse(raw)}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let tab=(location.hash||'').slice(1)||'home';
+if(!['home','approach','notes','profile','levels'].includes(tab))tab='home';
+
+const FL='<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff7a1a" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-4-1-6 1-9.5z"/><path fill="#ffd23f" d="M12 12c.6 1.6 2.5 2.4 2.5 4.5a2.5 2.5 0 0 1-5 0c0-1.3.9-2 1.6-2.6.2 1 .5 1.4.9 1.6 0-1.3-.4-2.2 0-3.5z"/></svg>';
+const ICONS={
+ home:'<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ levels:'<path d="M4 20V14h4v6M10 20V9h4v11M16 20V4h4v16"/>',
+ approach:'<path d="M5 12a7 7 0 0 1 14 0v5a3 3 0 0 1-3 3h-1v-7h4M5 13h4v7H8a3 3 0 0 1-3-3z"/>',
+ notes:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/>',
+ profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'};
+const TABS=[['home','בית'],['levels','שלבים'],['approach','גישה'],['notes','הערות'],['profile','פרופיל']];
+
+function levelDone(l){return l.m.every(m=>S.ms[m.id]?.st==='done')}
+function curLevel(){return LEVELS.find(l=>!levelDone(l))||null}
+function streak(){const set=new Set(S.days);let d=new Date();if(!set.has(dk(d)))d.setDate(d.getDate()-1);let n=0;while(set.has(dk(d))){n++;d.setDate(d.getDate()-1)}return n}
+function markDay(){const k=dk();if(!S.days.includes(k))S.days.push(k);const s=streak();if(s>S.best)S.best=s}
+function weekDays(){const t=new Date();const start=new Date(t);start.setDate(t.getDate()-t.getDay());return [...Array(7)].map((_,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);return d})}
+const DN=['א','ב','ג','ד','ה','ו','ש'];
+
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),1700)}
+function confetti(){const c=['#ff4f8b','#ffc93c','#3ee6a5','#8f6bff','#fff'];for(let i=0;i<40;i++){const e=document.createElement('i');e.className='conf';e.style.left=Math.random()*100+'vw';e.style.background=c[i%5];e.style.animationDelay=Math.random()*.5+'s';e.style.animationDuration=1.4+Math.random()+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}}
+
+function addXp(n){S.xp+=n;toast('+'+n+' XP')}
+function progress(id,delta){
+ const m=byId[id];const r=S.ms[id]||(S.ms[id]={st:'active',c:0});if(r.st==='done')return;
+ r.c=Math.max(0,Math.min(m.goal,(r.c||0)+delta));
+ if(delta>0)markDay();
+ if(r.c>=m.goal){r.st='done';r.at=Date.now();addXp(m.xp);confetti();save();askNote(m);return}
+ save();render();
+}
+function askNote(m){
+ const before=S.seenLv;const cl=curLevel();const nowLv=cl?cl.n:6;
+ openDlg(`<h3>משימה הושלמה!</h3><p>${esc(m.t)}</p><textarea id="nt" placeholder="איך הלך? מה למדת? (לא חובה)"></textarea><div class="row"><button class="btn ghost" data-a="skipnote">דלג</button><button class="btn dark" data-a="savenote" data-id="${m.id}">שמור</button></div>`);
+ S._pendingLv=nowLv>before?nowLv:0;
+}
+function levelUp(){const lv=S._pendingLv;S._pendingLv=0;if(!lv)return closeDlg();S.seenLv=lv;save();confetti();
+ if(lv>5){openDlg('<div class="lvup"><h3>סיימת הכל!</h3></div><p>עברת את כל חמשת השלבים, כולל הבוס. אתה יכול להמשיך לרשום גישות ולשמור על הרצף.</p><div class="row"><button class="btn dark" data-a="close">יאללה</button></div>');return}
+ const l=LEVELS[lv-1];openDlg(`<div class="lvup"><h3>עלית שלב!</h3></div><p>שלב ${lv}: <b>${esc(l.name)}</b><br>${esc(l.sub)}. ${l.m.length} משימות חדשות מחכות לך.</p><div class="row"><button class="btn dark" data-a="close">בוא נתחיל</button></div>`)}
+function openDlg(h){document.getElementById('dlg').innerHTML=h;document.getElementById('ov').hidden=false;const f=document.querySelector('#dlg textarea,#dlg button');f&&f.focus()}
+function closeDlg(){document.getElementById('ov').hidden=true;render()}
+
+function card(m){
+ const r=S.ms[m.id];const act=r&&r.st==='active';
+ const body=act?`<div class="count"><button class="round minus" data-a="dec" data-id="${m.id}" aria-label="הורד אחד">−</button><div class="n">${r.c} / ${m.goal}</div><button class="round" data-a="inc" data-id="${m.id}" aria-label="הוסף אחד">+</button></div><div class="mbar"><i style="width:${r.c/m.goal*100}%"></i></div>`
+ :`<div class="row"><button class="btn ghost" data-a="pass" data-id="${m.id}">דלג</button><button class="btn dark" data-a="accept" data-id="${m.id}">קבל</button></div>`;
+ return `<article class="m${act?' active':''}"><div class="tag">שלב ${m.lv} · ${esc(m.lvName)}${act?' · בתהליך':''}</div><p>${esc(m.t)}</p><div class="xp">+${m.xp} XP</div>${body}</article>`}
+
+function home(){
+ const l=curLevel();const s=streak();const today=dk();
+ const done=l?l.m.filter(m=>S.ms[m.id]?.st==='done').length:0;
+ const plate=l?`<div class="plate"><h1>שלב ${l.n}</h1><div class="sub">${esc(l.name)} · ${done}/${l.m.length} משימות</div><div class="bar"><i style="width:${done/l.m.length*100}%"></i></div></div>`
+  :`<div class="plate"><h1>אלוף!</h1><div class="sub">כל חמשת השלבים הושלמו</div><div class="bar"><i style="width:100%"></i></div></div>`;
+ const wk=weekDays().map(d=>{const k=dk(d);return `<div class="day${S.days.includes(k)?' on':''}${k===today?' today':''}"><span>${S.days.includes(k)?FL:''}</span>${DN[d.getDay()]}</div>`}).join('');
+ let ms=[];if(l){const passed=S.passed[today]||[];ms=l.m.filter(m=>S.ms[m.id]?.st!=='done');ms.sort((a,b)=>(S.ms[b.id]?.st==='active')-(S.ms[a.id]?.st==='active'));ms=ms.filter(m=>S.ms[m.id]?.st==='active'||!passed.includes(m.id))}
+ const rail=!l?`<div class="empty"><b>אין משימות חדשות</b>סיימת את כל השלבים. תמשיך לרשום גישות בלשונית "גישה".</div>`
+  :ms.length?`<div class="rail" id="rail">${ms.map(card).join('')}</div><div class="dots">${ms.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`
+  :`<div class="empty"><b>דילגת על כל המשימות להיום</b>הן יחזרו מחר.<br><button class="link" data-a="unpass">להחזיר אותן עכשיו</button></div>`;
+ const mini=LEVELS.map(x=>{const c=levelDone(x)?'done':(l&&x.n===l.n?'cur':'');return `<div class="${c}"><span>${levelDone(x)?'✓':x.n}</span>שלב ${x.n}</div>`}).join('');
+ return `${plate}<div class="streak"><div class="top"><b>${FL} ${s} ${s===1?'יום':'ימים'} ברצף</b><span class="chip">${S.xp} XP</span></div><div class="days">${wk}</div></div>
+ <h2>המשימות של היום <small>${ms.length?'החלק לצדדים':''}</small></h2>${rail}
+ <h2>השלבים שלך <button class="link" data-a="tab" data-t="levels">לכל השלבים</button></h2><div class="mini">${mini}</div>
+ <div class="tip">${esc(TIPS[new Date().getDate()%TIPS.length])}</div>`}
+
+function levels(){
+ const l=curLevel();const cleared=LEVELS.filter(levelDone).length;
+ return `<h2>השלבים שלך <small>${cleared}/5 הושלמו</small></h2>`+LEVELS.map(x=>{
+  const d=levelDone(x),cur=l&&x.n===l.n,lock=!d&&!cur;const n=x.m.filter(m=>S.ms[m.id]?.st==='done').length;
+  const list=(cur||d)?`<div class="list" style="margin:-2px 0 14px">${x.m.map(m=>{const r=S.ms[m.id];const st=r?.st==='done'?'✓ הושלם':r?.st==='active'?`בתהליך ${r.c}/${m.goal}`:'עוד לא התחלת';return `<div class="item"><div class="what">${esc(m.t)}</div><div class="when">${st} · +${m.xp} XP</div></div>`}).join('')}</div>`:'';
+  return `<div class="lv ${d?'done':cur?'cur':'lock'}"><div class="ic">${d?'✓':x.n}</div><div class="t"><small>שלב ${x.n}</small><b>${esc(x.name)}</b><span>${d?'הושלם':cur?`${n}/${x.m.length} משימות`:`${x.m.length} משימות · נעול`}</span></div>${lock?'<span aria-label="נעול">🔒</span>':''}</div>${cur?list:''}`}).join('')}
+
+function approach(){
+ const t=dk();const wk=weekDays().map(dk);
+ const td=S.aps.filter(a=>dk(new Date(a.at))===t).length,w=S.aps.filter(a=>wk.includes(dk(new Date(a.at)))).length;
+ const R={talk:'דיברנו',num:'קיבלתי מספר',no:'לא הלך'};
+ const rec=S.aps.slice(-15).reverse().map(a=>`<div class="item"><div class="when">${new Date(a.at).toLocaleString('he-IL',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}</div><div class="what">${R[a.r]||''}</div></div>`).join('');
+ return `<h2>רישום גישה</h2><p style="margin:-4px 0 12px;color:var(--mute)">פתחת שיחה עם מישהי? תרשום מה יצא. כל גישה נותנת 5 XP ומתקדמת במשימות הגישה שקיבלת.</p>
+ <div class="big"><button class="btn mint" data-a="ap" data-r="talk">💬 דיברנו</button><button class="btn pink" data-a="ap" data-r="num">📱 קיבלתי מספר</button><button class="btn ghost" data-a="ap" data-r="no">🙂 לא הלך, אבל ניסיתי</button></div>
+ <div class="stats"><div class="stat"><b>${td}</b><span>היום</span></div><div class="stat"><b>${w}</b><span>השבוע</span></div><div class="stat"><b>${S.aps.length}</b><span>סך הכל</span></div></div>
+ ${rec?`<h2>אחרונות</h2><div class="list">${rec}</div><div class="row" style="margin-top:10px"><button class="link" data-a="undoap">ביטול הגישה האחרונה</button></div>`:''}`}
+
+function notes(){
+ const list=S.notes.slice().reverse().map(n=>`<div class="item"><div class="when">${new Date(n.at).toLocaleDateString('he-IL',{weekday:'short',day:'numeric',month:'numeric'})}${n.m&&byId[n.m]?' · '+esc(byId[n.m].t):''}</div><div class="what">${esc(n.t)}</div></div>`).join('');
+ return `<h2>הערות</h2><div class="sec"><textarea id="newnote" placeholder="מה קרה היום? מה עבד ומה לנסות בפעם הבאה?"></textarea><div class="row" style="margin-top:8px"><button class="btn pink" data-a="addnote">שמור הערה</button></div></div>${list?`<div class="list">${list}</div>`:'<div class="empty"><b>עוד אין הערות</b>אחרי כל משימה אפשר לרשום איך הלך.</div>'}`}
+
+function profile(){
+ const done=Object.values(S.ms).filter(r=>r.st==='done').length;
+ return `<h2>פרופיל</h2><div class="stats"><div class="stat"><b>${S.xp}</b><span>XP</span></div><div class="stat"><b>${done}</b><span>משימות</span></div><div class="stat"><b>${S.aps.length}</b><span>גישות</span></div><div class="stat"><b>${streak()}</b><span>רצף נוכחי</span></div><div class="stat"><b>${S.best}</b><span>רצף שיא</span></div><div class="stat"><b>${S.days.length}</b><span>ימים פעילים</span></div></div>
+ <div class="sec"><h2>גיבוי</h2><p style="margin:0 0 10px;color:var(--mute)">הנתונים נשמרים רק במכשיר הזה. אפשר להעתיק גיבוי ולהדביק אותו במכשיר אחר.</p><div class="row"><button class="btn ghost" data-a="copy">העתק גיבוי</button><button class="btn ghost" data-a="restore">שחזור מגיבוי</button></div></div>
+ <div class="sec"><button class="link" data-a="reset">איפוס כל ההתקדמות</button></div>`}
+
+function render(){
+ const V={home,levels,approach,notes,profile};
+ document.getElementById('app').innerHTML=`<header><div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ff4f8b"/><path d="M9 22V10h7a4 4 0 0 1 0 8h-7m6 0 5 4" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>ריז יומי</div><span class="chip">${(curLevel()?'שלב '+curLevel().n:'אלוף')}</span></header>`+V[tab]();
+ document.getElementById('nav').innerHTML=TABS.map(([k,t])=>`<button data-a="tab" data-t="${k}" ${k===tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>${t}</button>`).join('');
+ const rail=document.getElementById('rail');if(rail){rail.onscroll=()=>{const i=Math.round(Math.abs(rail.scrollLeft)/(rail.firstElementChild.offsetWidth+12));document.querySelectorAll('.dots i').forEach((d,j)=>d.classList.toggle('on',i===j))}}
+}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+ if(a==='tab'){tab=b.dataset.t;try{history.replaceState(null,'','#'+tab)}catch(x){}render();scrollTo(0,0);return}
+ if(a==='accept'){S.ms[id]={st:'active',c:0};save();render();return}
+ if(a==='pass'){const k=dk();(S.passed[k]=S.passed[k]||[]).push(id);for(const d in S.passed)if(d!==k)delete S.passed[d];save();render();return}
+ if(a==='unpass'){S.passed={};save();render();return}
+ if(a==='inc')return progress(id,1);
+ if(a==='dec')return progress(id,-1);
+ if(a==='savenote'){const t=document.getElementById('nt').value.trim();if(t){S.notes.push({at:Date.now(),t,m:id});save()}return levelUp()}
+ if(a==='skipnote')return levelUp();
+ if(a==='close')return closeDlg();
+ if(a==='ap'){const r=b.dataset.r;S.aps.push({at:Date.now(),r});markDay();S.xp+=5;
+  const l=curLevel();if(l)l.m.forEach(m=>{const st=S.ms[m.id];if(st&&st.st==='active'&&(m.kind==='approach'||(m.kind==='number'&&r==='num'))){progress(m.id,1)}});
+  save();toast(r==='num'?'+5 XP · יפה!':'+5 XP');if(document.getElementById('ov').hidden)render();return}
+ if(a==='undoap'){const x=S.aps.pop();if(x){S.xp=Math.max(0,S.xp-5);save();render()}return}
+ if(a==='addnote'){const el=document.getElementById('newnote');const t=el.value.trim();if(!t)return el.focus();S.notes.push({at:Date.now(),t});save();render();toast('נשמר');return}
+ if(a==='copy'){const txt=JSON.stringify(S);(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('הגיבוי הועתק')).catch(()=>openDlg(`<h3>גיבוי</h3><p>תעתיק את הטקסט הזה:</p><textarea readonly>${esc(txt)}</textarea><div class="row"><button class="btn dark" data-a="close">סגור</button></div>`));return}
+ if(a==='restore'){openDlg(`<h3>שחזור מגיבוי</h3><p>תדביק כאן את טקסט הגיבוי. ההתקדמות הנוכחית תוחלף.</p><textarea id="rs"></textarea><div class="row"><button class="btn ghost" data-a="close">ביטול</button><button class="btn dark" data-a="dorestore">שחזר</button></div>`);return}
+ if(a==='dorestore'){try{const o=JSON.parse(document.getElementById('rs').value);if(!o||typeof o!=='object'||!o.ms)throw 0;S={...fresh(),...o};save();closeDlg();toast('שוחזר')}catch(x){toast('הטקסט לא תקין')}return}
+ if(a==='reset'){openDlg(`<h3>לאפס הכל?</h3><p>כל המשימות, הנקודות, הרצף וההערות יימחקו מהמכשיר הזה.</p><div class="row"><button class="btn ghost" data-a="close">ביטול</button><button class="btn pink" data-a="doreset">אפס</button></div>`);return}
+ if(a==='doreset'){S=fresh();save();closeDlg();toast('אופס');return}
+});
+document.getElementById('ov').addEventListener('click',e=>{if(e.target.id==='ov'&&!S._pendingLv)closeDlg()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('ov').hidden){S._pendingLv?levelUp():closeDlg()}
+ const r=document.getElementById('rail');if(r&&document.getElementById('ov').hidden&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){r.scrollBy({left:(e.key==='ArrowLeft'?-1:1)*r.firstElementChild.offsetWidth,behavior:'smooth'})}});
+addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.some(x=>x[0]===t)){tab=t;render()}});
+render();
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude|claudeusercontent/.test(location.host)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
